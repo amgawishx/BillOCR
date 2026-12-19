@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=77"]  # >=77: SPDX license string below (PEP 639)
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "billocr"
+version = "0.1.0"
+description = "Multi-reading bill/invoice/receipt extraction to structured records: dual OCR lanes, dual processing branches, compare/merge arbitration."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "BillOCR contributors" }]
+keywords = ["ocr", "invoice", "receipt", "bill", "extraction", "llm", "vision"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pydantic>=2",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+# OpenAI-compatible endpoints: the agent slot plus any model slot configured with an http(s) value
+endpoints = ["openai>=1"]
+# In-process model slots (local_ocr, ocr_items, names), the ANN image models,
+# and the preprocessing CV stack
+local = [
+    "torch>=2.1",
+    "torchvision>=0.16",
+    "transformers>=4.56",
+    "accelerate>=0.30",
+    "numpy>=1.26",
+    "pillow>=10",
+    "opencv-python>=4.9",
+    "scipy>=1.10",
+    "zxing-cpp>=3",  # preferred pixel-barcode engine (backends/barcodes.py)
+]
+# identifier lookup (web search provider chain)
+web = ["camoufox[geoip]>=0.5", "playwright>=1.45"]
+all = ["billocr[endpoints,local,web]", "python-dotenv>=1.0"]
+dev = ["pytest>=8", "python-dotenv>=1.0"]
+
+[project.urls]
+Homepage = "https://github.com/amgawishx/BillOCR"
+Repository = "https://github.com/amgawishx/BillOCR"
+Issues = "https://github.com/amgawishx/BillOCR/issues"
+
+[project.scripts]
+billocr = "billocr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+billocr = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

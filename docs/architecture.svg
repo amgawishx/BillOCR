@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1160" viewBox="0 0 1000 1160">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker></defs>
+<rect x="0" y="0" width="1000" height="1160" fill="#ffffff"/>
+<text x="500" y="38" font-size="19" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">BillOCR — dual-reading invoice extraction pipeline</text>
+<rect x="370" y="62" width="260" height="40" rx="9" fill="#eef2f7" stroke="#64748b" stroke-width="1.4"/>
+<text x="500" y="87" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="middle" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">bill images (folder or single file)</text>
+<path d="M500,102 L500,134" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="330" y="136" width="340" height="54" rx="9" fill="#eef2f7" stroke="#64748b" stroke-width="1.4"/>
+<text x="342" y="157" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">loader</text>
+<text x="342" y="175" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">input_q sliding window — the memory cap;</text>
+<text x="342" y="191" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">refills toward max capacity until exhausted</text>
+<path d="M500,190 L500,218" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="510" y="208" font-size="10.5" fill="#475569" font-weight="normal" text-anchor="start" font-family="'Cascadia Mono',Consolas,monospace">input_q</text>
+<rect x="350" y="220" width="300" height="46" rx="9" fill="#eef2f7" stroke="#64748b" stroke-width="1.4"/>
+<text x="362" y="241" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">fanout</text>
+<text x="362" y="259" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">every image goes on BOTH OCR queues</text>
+<path d="M500,266 L500,284 L240,284 L240,304" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="330" y="278" font-size="10.5" fill="#475569" font-weight="normal" text-anchor="middle" font-family="'Cascadia Mono',Consolas,monospace">transcript_q</text>
+<path d="M500,266 L500,284 L760,284 L760,304" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="640" y="278" font-size="10.5" fill="#475569" font-weight="normal" text-anchor="middle" font-family="'Cascadia Mono',Consolas,monospace">items_q</text>
+<rect x="90" y="306" width="300" height="60" rx="9" fill="#e4f2ef" stroke="#0f766e" stroke-width="1.4"/>
+<text x="102" y="327" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">local_ocr worker ×1</text>
+<text x="102" y="345" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">strictly one request at a time (FIFO);</text>
+<text x="102" y="361" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">one attempt per image; no retry loop</text>
+<text x="90" y="384" font-size="11" fill="#92400e" font-weight="normal" font-style="italic" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">a failed reading is recorded for its image; the batch proceeds</text>
+<rect x="610" y="306" width="300" height="60" rx="9" fill="#e4f2ef" stroke="#0f766e" stroke-width="1.4"/>
+<text x="622" y="327" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">ocr_items workers ×N replicas</text>
+<text x="622" y="345" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">parallel decodes, one worker per replica</text>
+<text x="610" y="384" font-size="11" fill="#92400e" font-weight="normal" font-style="italic" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">local OOMed replicas retire; workers fail fast</text>
+<path d="M240,366 L240,400 L420,400 L420,418" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="248" y="394" font-size="10.5" fill="#475569" font-weight="normal" text-anchor="start" font-family="'Cascadia Mono',Consolas,monospace">transcript_out</text>
+<path d="M760,366 L760,400 L580,400 L580,418" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="752" y="394" font-size="10.5" fill="#475569" font-weight="normal" text-anchor="end" font-family="'Cascadia Mono',Consolas,monospace">items_out</text>
+<rect x="310" y="420" width="380" height="54" rx="9" fill="#eef2f7" stroke="#64748b" stroke-width="1.4"/>
+<text x="322" y="441" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">feeder — early-start gate</text>
+<text x="322" y="459" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">branch A starts when its transcript arrives;</text>
+<text x="322" y="475" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">branch B once both readings are in</text>
+<path d="M420,474 L420,496 L270,496 L270,518" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M580,474 L580,496 L730,496 L730,518" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="70" y="520" width="400" height="132" rx="9" fill="#eceefc" stroke="#4f46e5" stroke-width="1.4"/>
+<text x="82" y="541" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">branch A — deterministic stages</text>
+<text x="82" y="559" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">1 · agent format turn (transcript → InvoiceResponse)</text>
+<text x="82" y="575" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">2 · web search per code (ddg → google → bing → brave)</text>
+<text x="82" y="591" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">3 · names model aggregates titles into names</text>
+<text x="82" y="607" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">4 · attach codes + names across the branches</text>
+<rect x="530" y="520" width="400" height="132" rx="9" fill="#eceefc" stroke="#4f46e5" stroke-width="1.4"/>
+<text x="542" y="541" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">branch B — collapse turn</text>
+<text x="542" y="559" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">one agent turn gets the image plus BOTH machine</text>
+<text x="542" y="575" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">readings, and web-searches barcodes itself</text>
+<text x="542" y="591" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">→ a complete InvoiceResponse</text>
+<path d="M270,652 L270,684 L430,684 L430,708" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="278" y="678" font-size="10.5" fill="#475569" font-weight="normal" text-anchor="start" font-family="'Cascadia Mono',Consolas,monospace">InvoiceResponse (A)</text>
+<path d="M730,652 L730,684 L570,684 L570,708" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="722" y="678" font-size="10.5" fill="#475569" font-weight="normal" text-anchor="end" font-family="'Cascadia Mono',Consolas,monospace">(B)</text>
+<rect x="280" y="710" width="440" height="56" rx="9" fill="#fdf1dc" stroke="#b45309" stroke-width="1.4"/>
+<text x="292" y="731" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">compare / merge — text-only agent turn</text>
+<text x="292" y="749" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">decides field-by-field from the two JSONs alone</text>
+<text x="524" y="790" font-size="11" fill="#92400e" font-weight="normal" font-style="italic" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">failed compare or a failed branch → richest survivor stands</text>
+<path d="M500,766 L500,818" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="250" y="820" width="500" height="66" rx="9" fill="#e8f5ec" stroke="#15803d" stroke-width="1.4"/>
+<text x="262" y="841" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">output</text>
+<text x="262" y="859" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">workbook append (slot search, ghost-row safe)</text>
+<text x="262" y="875" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">&lt;target&gt;_timings.jsonl · bill_ocr.log</text>
+<text x="250" y="906" font-size="11" fill="#92400e" font-weight="normal" font-style="italic" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">unidentifiable results (no header, no items) are skipped, never written</text>
+<line x1="40" y1="928" x2="960" y2="928" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>
+<text x="40" y="954" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">Model slots ← BILL_OCR_* environment variables (see .env.example)</text>
+<rect x="40" y="972" width="300" height="74" rx="9" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="52" y="993" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">local_ocr</text>
+<text x="52" y="1011" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">BILL_OCR_MODEL</text>
+<text x="52" y="1027" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">(required - checkpoint or URL)</text>
+<rect x="350" y="972" width="300" height="74" rx="9" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="362" y="993" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">transcript policy</text>
+<text x="362" y="1011" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">checkpoint or endpoint;</text>
+<text x="362" y="1027" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">failures stay per-image</text>
+<rect x="660" y="972" width="300" height="74" rx="9" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="672" y="993" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">ocr_items</text>
+<text x="672" y="1011" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">BILL_OCR_ITEMS_MODEL</text>
+<text x="672" y="1027" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">(required)</text>
+<rect x="40" y="1060" width="300" height="74" rx="9" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="52" y="1081" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">names</text>
+<text x="52" y="1099" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">BILL_OCR_NAMES_MODEL</text>
+<text x="52" y="1115" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">(required)</text>
+<rect x="350" y="1060" width="300" height="74" rx="9" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="362" y="1081" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">agent</text>
+<text x="362" y="1099" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">BILL_OCR_AGENT_URL · _MODEL</text>
+<text x="362" y="1115" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">BILL_OCR_AGENT_KEY · _TIMEOUT</text>
+<rect x="660" y="1060" width="300" height="74" rx="9" fill="#f7f8fa" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="672" y="1081" font-size="13" fill="#0f172a" font-weight="600" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">web browser</text>
+<text x="672" y="1099" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">BILL_OCR_BROWSER_PROFILE</text>
+<text x="672" y="1115" font-size="11.5" fill="#334155" font-weight="normal" text-anchor="start" font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">BILL_OCR_BROWSER_OS</text>
+</svg>

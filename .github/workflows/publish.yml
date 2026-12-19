@@ -1,0 +1,58 @@
+name: publish
+
+# Release procedure: create the tag with git tag v0.1.0, then push it with
+# git push origin v0.1.0.
+# A manual dispatch run builds and tests the package but never publishes it
+# (publication is gated on tags, as configured below).
+#
+# ONE-TIME PyPI-SIDE SETUP (trusted publishing; no API tokens are stored
+# anywhere): on pypi.org, navigate to account settings -> Publishing ->
+# "Add a pending trusted publisher" and configure the PyPI project name
+# "billocr", owner "amgawishx", repository "BillOCR", and workflow
+# "publish.yml". The first tag push creates the project.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline suite (same gate ci.yml runs)
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest tests/ -q
+      - name: Build sdist + wheel
+        run: |
+          python -m pip install build
+          python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    # Publication is restricted to tags: a manually dispatched run must never
+    # publish to PyPI.
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # OIDC trusted publishing - sigstore-verified, keyless
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
