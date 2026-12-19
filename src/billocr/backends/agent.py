@@ -66,16 +66,6 @@ AFK_DIRECTIVE = (
     "this one response."
 )
 
-# The output-language directive follows the unattended-operation directive:
-# the bills are Arabic, and the final pass must never render their fields in
-# English; deployments in other markets omit this directive.
-ARABIC_FIELDS_DIRECTIVE = (
-    "Write every output field in Arabic, never in English: product name, "
-    "brand name, and every other text field of the requested output must be "
-    "in Arabic."
-)
-
-
 def _agent_api_key() -> str:
     """The agent endpoint's API key: $BILL_OCR_AGENT_KEY."""
     key = os.environ.get("BILL_OCR_AGENT_KEY")
@@ -182,8 +172,6 @@ def _agent_call(request: OpenAIRequest, content: list, sid: str, log) -> str:
     killed_at = []  # marks fired so far, for the re-prompt notices
     head = (
         AFK_DIRECTIVE
-        + "\n\n"
-        + ARABIC_FIELDS_DIRECTIVE
         + "\n\n"
         + TIMEOUT_BUDGET_DIRECTIVE.format(total=AGENT_TIMEOUT)
     )
