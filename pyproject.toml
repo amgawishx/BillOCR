@@ -34,7 +34,7 @@ endpoints = ["openai>=1"]
 local = [
     "torch>=2.1",
     "torchvision>=0.16",
-    "transformers>=4.56",
+    "transformers>=5.13",
     "accelerate>=0.30",
     "numpy>=1.26",
     "pillow>=10",
